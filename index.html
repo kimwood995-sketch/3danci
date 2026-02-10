@@ -1,0 +1,987 @@
+7-9单词
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学英语单词记忆游戏 - 百词斩风格</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #4a90e2;
+            color: white;
+            padding: 25px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: #ffd700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #4a90e2;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 600;
+        }
+
+        .grade-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .grade-btn {
+            padding: 14px 18px;
+            border: none;
+            border-radius: 8px;
+            background-color: #f0f7ff;
+            color: #4a90e2;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .grade-btn:hover {
+            background-color: #e1efff;
+            transform: translateY(-2px);
+        }
+
+        .grade-btn.active {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        .progress-info {
+            background-color: #f8fbff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #4a90e2;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .word-card {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 400px;
+        }
+
+        .word-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #4a90e2;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 8px rgba(74, 144, 226, 0.15);
+        }
+
+        .pronunciation {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .sentence {
+            font-size: 1.4rem;
+            color: #444;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f8fbff;
+            border-radius: 10px;
+            line-height: 1.8;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .meaning {
+            font-size: 1.8rem;
+            color: #ff6b6b;
+            margin: 20px 0;
+            font-weight: 700;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 576px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            padding: 18px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            background-color: white;
+            color: #495057;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .option-btn:hover {
+            border-color: #4a90e2;
+            background-color: #f8fbff;
+            transform: translateY(-3px);
+        }
+
+        .option-btn.correct {
+            border-color: #28a745;
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background-color: #4a90e2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #3a7bc8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-next {
+            background-color: #ffc107;
+            color: #212529;
+        }
+
+        .btn-next:hover {
+            background-color: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4a90e2;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .chapter-info {
+            font-size: 1rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hint {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 20px;
+            font-style: italic;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.correct {
+            background-color: #28a745;
+        }
+
+        .notification.wrong {
+            background-color: #dc3545;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .difficulty {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .difficulty-btn {
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #4a90e2;
+            background: white;
+            color: #4a90e2;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn.active {
+            background: #4a90e2;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-book-open logo-icon"></i>
+                <div>
+                    <h1>小学英语单词记忆游戏</h1>
+                    <div class="subtitle">沪教牛津版 - 百词斩风格快速问答</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="progress-section">
+                <h2 class="section-title">选择年级</h2>
+                <div class="grade-selector">
+                    <button class="grade-btn active" data-grade="7A">七年级上册 (7A)</button>
+                    <button class="grade-btn" data-grade="7B">七年级下册 (7B)</button>
+                    <button class="grade-btn" data-grade="8A">八年级上册 (8A)</button>
+                    <button class="grade-btn" data-grade="8B">八年级下册 (8B)</button>
+                    <button class="grade-btn" data-grade="9">九年级全册</button>
+                </div>
+
+                <h2 class="section-title">学习进度</h2>
+                <div class="progress-info">
+                    <div class="progress-text">
+                        <span>当前进度</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>已学单词</span>
+                        <span id="learned-count">0 / 0</span>
+                    </div>
+                </div>
+                
+                <h2 class="section-title" style="margin-top: 25px;">难度设置</h2>
+                <div class="difficulty">
+                    <button class="difficulty-btn active" data-difficulty="easy">简单</button>
+                    <button class="difficulty-btn" data-difficulty="medium">中等</button>
+                    <button class="difficulty-btn" data-difficulty="hard">困难</button>
+                </div>
+            </div>
+
+            <div class="word-card">
+                <div class="chapter-info">
+                    <i class="fas fa-book"></i>
+                    <span id="chapter-info">Chapter 1 - 基础词汇</span>
+                </div>
+                
+                <div class="word-display" id="word-display">Welcome</div>
+                <div class="pronunciation" id="pronunciation">/ˈwɛlkəm/</div>
+                
+                <div class="sentence" id="sentence">点击"开始学习"按钮，开启单词记忆之旅！</div>
+                
+                <div class="meaning" id="meaning">欢迎</div>
+                
+                <div class="options" id="options-container">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="controls">
+                    <button class="btn btn-secondary" id="btn-hint">
+                        <i class="fas fa-lightbulb"></i> 提示
+                    </button>
+                    <button class="btn btn-primary" id="btn-start">
+                        <i class="fas fa-play"></i> 开始学习
+                    </button>
+                    <button class="btn btn-next" id="btn-next" disabled>
+                        <i class="fas fa-forward"></i> 下一个
+                    </button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="correct-count">0</div>
+                        <div class="stat-label">答对</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="wrong-count">0</div>
+                        <div class="stat-label">答错</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="streak-count">0</div>
+                        <div class="stat-label">连续答对</div>
+                    </div>
+                </div>
+                
+                <div class="hint" id="hint-text">
+                    提示：选择正确的单词释义，答对越多，学习进度越快！
+                </div>
+            </div>
+        </div>
+        
+        <div class="notification" id="notification"></div>
+        
+        <footer>
+            <p>© 2023 小学英语单词记忆游戏 | 基于沪教牛津版英语教材 | 设计灵感来自百词斩</p>
+            <p style="margin-top: 8px; font-size: 0.85rem;">点击"开始学习"按钮，系统会从当前年级的单词中随机出题</p>
+        </footer>
+    </div>
+
+    <script>
+        // 单词数据 - 来自文档内容
+        const wordData = {
+            "7A": {
+                "Chapter1": [
+                    {word: "rugby", meaning: "橄榄球运动", sentence: "He likes playing rugby with his friends."},
+                    {word: "title", meaning: "标题", sentence: "Please write a title for your article."},
+                    {word: "greeting", meaning: "问候", sentence: "She gave me a warm greeting when I arrived."},
+                    {word: "signature", meaning: "签名", sentence: "Can I have your signature on this book?"},
+                    {word: "address", meaning: "地址", sentence: "What is your home address?"},
+                    {word: "penfriend", meaning: "笔友", sentence: "I have a penfriend from Canada."},
+                    {word: "own", meaning: "拥有", sentence: "I own a small dog."},
+                    {word: "architect", meaning: "建筑师", sentence: "My father is an architect."},
+                    {word: "friendly", meaning: "友好的", sentence: "The people in this town are very friendly."},
+                    {word: "physics", meaning: "物理学", sentence: "Physics is my favorite subject."}
+                ],
+                "Chapter2": [
+                    {word: "hear from", meaning: "收到......来信", sentence: "I hope to hear from you soon."},
+                    {word: "motorbike", meaning: "摩托车", sentence: "He rides a motorbike to work."},
+                    {word: "probably", meaning: "大概，也许", sentence: "It will probably rain tomorrow."},
+                    {word: "uniform", meaning: "校服，制服", sentence: "Students must wear school uniform."},
+                    {word: "discuss", meaning: "讨论", sentence: "Let's discuss the problem together."},
+                    {word: "achieve", meaning: "达到，完成", sentence: "Work hard to achieve your dreams."},
+                    {word: "exam", meaning: "考试", sentence: "We have an English exam next week."},
+                    {word: "collect", meaning: "接走，取走", sentence: "I will collect you from school at 4 PM."},
+                    {word: "attend", meaning: "参加", sentence: "She will attend the meeting tomorrow."},
+                    {word: "violin", meaning: "小提琴", sentence: "She plays the violin very well."}
+                ],
+                "Chapter3": [
+                    {word: "ambulance", meaning: "救护车", sentence: "Call an ambulance quickly!"},
+                    {word: "argue", meaning: "争论，吵架", sentence: "They often argue about small things."},
+                    {word: "tourist", meaning: "旅客", sentence: "Many tourists visit the Great Wall every year."},
+                    {word: "steal", meaning: "偷窃", sentence: "It's wrong to steal from others."},
+                    {word: "purse", meaning: "钱包", sentence: "She lost her purse in the supermarket."},
+                    {word: "missing", meaning: "遗失的", sentence: "My keys are missing."},
+                    {word: "report", meaning: "举报，报告", sentence: "You should report the accident to the police."},
+                    {word: "thief", meaning: "小偷", sentence: "The thief was caught by the police."},
+                    {word: "notice", meaning: "注意", sentence: "Did you notice the new student?"},
+                    {word: "weight", meaning: "体重", sentence: "What is your weight?"}
+                ]
+            },
+            "7B": {
+                "Chapter1": [
+                    {word: "defeat", meaning: "打败，击败", sentence: "Our team defeated theirs in the match."},
+                    {word: "cycling", meaning: "骑自行车", sentence: "Cycling is good for your health."},
+                    {word: "skiing", meaning: "滑雪", sentence: "We go skiing every winter."},
+                    {word: "castle", meaning: "城堡", sentence: "The old castle is very beautiful."},
+                    {word: "capital", meaning: "首都", sentence: "Beijing is the capital of China."},
+                    {word: "attraction", meaning: "有吸引力的事", sentence: "The Eiffel Tower is a major attraction in Paris."},
+                    {word: "offer", meaning: "提供", sentence: "He offered me a cup of tea."},
+                    {word: "product", meaning: "产品", sentence: "This is a new product from our company."},
+                    {word: "include", meaning: "包括", sentence: "The price includes breakfast."},
+                    {word: "culture", meaning: "文化", sentence: "We should learn about different cultures."}
+                ],
+                "Chapter2": [
+                    {word: "pollution", meaning: "污染", sentence: "Air pollution is a serious problem."},
+                    {word: "process", meaning: "过程", sentence: "Learning a language is a long process."},
+                    {word: "unhealthy", meaning: "不健康的", sentence: "Smoking is unhealthy."},
+                    {word: "harmful", meaning: "有害的", sentence: "Too much sugar is harmful to your teeth."},
+                    {word: "collect", meaning: "收集", sentence: "He collects stamps as a hobby."},
+                    {word: "breathe", meaning: "呼吸", sentence: "It's difficult to breathe in smoky air."},
+                    {word: "fresh", meaning: "清新的，新鲜的", sentence: "Open the window for some fresh air."},
+                    {word: "natural", meaning: "天然的，自然的", sentence: "This park has natural beauty."},
+                    {word: "produce", meaning: "产生", sentence: "The factory produces cars."},
+                    {word: "reduce", meaning: "减少", sentence: "We should reduce waste to protect the environment."}
+                ]
+            },
+            "8A": {
+                "Chapter1": [
+                    {word: "liquid", meaning: "液体", sentence: "Water is a liquid."},
+                    {word: "solid", meaning: "固体", sentence: "Ice is the solid form of water."},
+                    {word: "gas", meaning: "气体", sentence: "Air is a mixture of gases."},
+                    {word: "stream", meaning: "小溪", sentence: "There is a small stream behind our house."},
+                    {word: "freeze", meaning: "惊呆，吓呆", sentence: "She froze when she saw the snake."},
+                    {word: "waste", meaning: "浪费", sentence: "Don't waste water."},
+                    {word: "obey", meaning: "遵守", sentence: "We must obey the rules."},
+                    {word: "travel", meaning: "旅游", sentence: "I love to travel to different countries."},
+                    {word: "pollute", meaning: "污染", sentence: "Factories should not pollute the river."},
+                    {word: "valuable", meaning: "有价值的", sentence: "This is a valuable lesson for me."}
+                ],
+                "Chapter2": [
+                    {word: "local", meaning: "当地的，本地的", sentence: "We buy vegetables from the local market."},
+                    {word: "publish", meaning: "出版。发行", sentence: "The book was published last year."},
+                    {word: "elect", meaning: "选举", sentence: "We will elect a new class monitor."},
+                    {word: "suggest", meaning: "建议", sentence: "I suggest we go to the park."},
+                    {word: "experience", meaning: "经验，经历", sentence: "She has a lot of teaching experience."},
+                    {word: "consider", meaning: "考虑", sentence: "Please consider my suggestion."},
+                    {word: "mayor", meaning: "市长", sentence: "The mayor will visit our school tomorrow."},
+                    {word: "sympathy", meaning: "同情，同情心", sentence: "I have sympathy for people in difficulty."},
+                    {word: "design", meaning: "设计", sentence: "She designs beautiful clothes."},
+                    {word: "committee", meaning: "委员会", sentence: "The committee will make a decision soon."}
+                ]
+            },
+            "8B": {
+                "Chapter1": [
+                    {word: "memory", meaning: "记忆，储存", sentence: "She has a good memory for names."},
+                    {word: "article", meaning: "文章", sentence: "I read an interesting article about space."},
+                    {word: "sensible", meaning: "明智的，敏感的", sentence: "That's a sensible decision."},
+                    {word: "injured", meaning: "受伤的", sentence: "The injured man was taken to hospital."},
+                    {word: "imagine", meaning: "想像", sentence: "Can you imagine living on the moon?"},
+                    {word: "memorize", meaning: "记忆", sentence: "It's hard to memorize all these words."},
+                    {word: "dramatic", meaning: "戏剧性的", sentence: "There was a dramatic change in the weather."},
+                    {word: "president", meaning: "总统，校长", sentence: "The president will give a speech today."},
+                    {word: "repair", meaning: "修理", sentence: "My father can repair bicycles."},
+                    {word: "charity", meaning: "慈善机构", sentence: "We donated money to a charity."}
+                ],
+                "Chapter2": [
+                    {word: "tough", meaning: "艰苦的", sentence: "It was a tough journey."},
+                    {word: "popularity", meaning: "流行", sentence: "The singer's popularity is growing."},
+                    {word: "together", meaning: "一起", sentence: "Let's work together on this project."},
+                    {word: "success", meaning: "成功", sentence: "Hard work leads to success."},
+                    {word: "expression", meaning: "表达", sentence: "His face had a sad expression."},
+                    {word: "storm", meaning: "风暴", sentence: "The storm damaged many houses."},
+                    {word: "wave", meaning: "波浪", sentence: "The waves were very high today."},
+                    {word: "wonder", meaning: "奇迹", sentence: "The Great Wall is one of the wonders of the world."},
+                    {word: "environment", meaning: "环境", sentence: "We should protect our environment."},
+                    {word: "consumer", meaning: "消费者", sentence: "Consumers have rights."}
+                ]
+            },
+            "9": {
+                "Chapter1": [
+                    {word: "disappointed", meaning: "失望的", sentence: "He was disappointed with the result."},
+                    {word: "employee", meaning: "职工、雇员", sentence: "She is an employee of a big company."},
+                    {word: "impression", meaning: "印象", sentence: "She made a good impression on her teacher."},
+                    {word: "gesture", meaning: "手势、示意动作", sentence: "He made a gesture to show he agreed."},
+                    {word: "appearance", meaning: "外貌、外观", sentence: "We should not judge people by their appearance."},
+                    {word: "hesitation", meaning: "犹豫、迟疑不决", sentence: "She agreed without hesitation."},
+                    {word: "graceful", meaning: "优美的，优雅的", sentence: "The dancer's movements were graceful."},
+                    {word: "ballet", meaning: "芭蕾舞", sentence: "She has been learning ballet for five years."},
+                    {word: "congratulate", meaning: "祝贺", sentence: "I congratulate you on your success."},
+                    {word: "membership", meaning: "会员资格", sentence: "I have a membership at the gym."}
+                ],
+                "Chapter2": [
+                    {word: "oval", meaning: "椭圆形的", sentence: "She has an oval face."},
+                    {word: "care", meaning: "照料、护理", sentence: "The nurse took good care of the patient."},
+                    {word: "suit", meaning: "适合", sentence: "This dress suits you very well."},
+                    {word: "hairstyle", meaning: "发型、发式", sentence: "I like your new hairstyle."},
+                    {word: "expert", meaning: "专家、行家", sentence: "He is an expert in computer science."},
+                    {word: "lifestyle", meaning: "生活方式", sentence: "Healthy lifestyle is important for everyone."},
+                    {word: "wisdom", meaning: "智慧", sentence: "With age comes wisdom."},
+                    {word: "gently", meaning: "轻轻地", sentence: "She patted the dog gently."},
+                    {word: "available", meaning: "有空的", sentence: "Are you available this afternoon?"},
+                    {word: "recommend", meaning: "推荐", sentence: "Can you recommend a good restaurant?"}
+                ]
+            }
+        };
+
+        // 游戏状态
+        let gameState = {
+            currentGrade: "7A",
+            currentChapter: "Chapter1",
+            currentWordIndex: 0,
+            currentWord: null,
+            score: {
+                correct: 0,
+                wrong: 0,
+                streak: 0
+            },
+            learnedWords: [],
+            difficulty: "easy",
+            isGameActive: false
+        };
+
+        // DOM 元素
+        const wordDisplay = document.getElementById('word-display');
+        const pronunciation = document.getElementById('pronunciation');
+        const sentence = document.getElementById('sentence');
+        const meaning = document.getElementById('meaning');
+        const optionsContainer = document.getElementById('options-container');
+        const btnStart = document.getElementById('btn-start');
+        const btnNext = document.getElementById('btn-next');
+        const btnHint = document.getElementById('btn-hint');
+        const notification = document.getElementById('notification');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        const learnedCount = document.getElementById('learned-count');
+        const correctCount = document.getElementById('correct-count');
+        const wrongCount = document.getElementById('wrong-count');
+        const streakCount = document.getElementById('streak-count');
+        const chapterInfo = document.getElementById('chapter-info');
+        const hintText = document.getElementById('hint-text');
+        const gradeButtons = document.querySelectorAll('.grade-btn');
+        const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+
+        // 初始化
+        function init() {
+            // 设置年级选择事件
+            gradeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    gradeButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    gameState.currentGrade = button.dataset.grade;
+                    gameState.currentChapter = Object.keys(wordData[gameState.currentGrade])[0];
+                    resetGame();
+                    updateChapterInfo();
+                    loadWord();
+                });
+            });
+
+            // 设置难度选择事件
+            difficultyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    difficultyButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    gameState.difficulty = button.dataset.difficulty;
+                    if (gameState.isGameActive) {
+                        loadWord();
+                    }
+                });
+            });
+
+            // 设置按钮事件
+            btnStart.addEventListener('click', startGame);
+            btnNext.addEventListener('click', nextWord);
+            btnHint.addEventListener('click', showHint);
+
+            // 更新进度显示
+            updateProgress();
+            
+            // 初始显示欢迎信息
+            updateChapterInfo();
+        }
+
+        // 开始游戏
+        function startGame() {
+            gameState.isGameActive = true;
+            gameState.currentWordIndex = 0;
+            gameState.score = { correct: 0, wrong: 0, streak: 0 };
+            gameState.learnedWords = [];
+            
+            btnStart.disabled = true;
+            btnStart.innerHTML = '<i class="fas fa-sync-alt"></i> 重新开始';
+            btnStart.removeEventListener('click', startGame);
+            btnStart.addEventListener('click', restartGame);
+            
+            btnNext.disabled = false;
+            
+            updateScoreDisplay();
+            loadWord();
+        }
+
+        // 重新开始游戏
+        function restartGame() {
+            resetGame();
+            startGame();
+        }
+
+        // 重置游戏
+        function resetGame() {
+            gameState.isGameActive = false;
+            gameState.currentWordIndex = 0;
+            gameState.score = { correct: 0, wrong: 0, streak: 0 };
+            gameState.learnedWords = [];
+            
+            btnStart.disabled = false;
+            btnStart.innerHTML = '<i class="fas fa-play"></i> 开始学习';
+            btnStart.removeEventListener('click', restartGame);
+            btnStart.addEventListener('click', startGame);
+            
+            btnNext.disabled = true;
+            
+            // 重置显示
+            wordDisplay.textContent = "Welcome";
+            pronunciation.textContent = "/ˈwɛlkəm/";
+            sentence.textContent = "点击'开始学习'按钮，开启单词记忆之旅！";
+            meaning.textContent = "欢迎";
+            optionsContainer.innerHTML = "";
+            updateScoreDisplay();
+            updateProgress();
+        }
+
+        // 加载单词
+        function loadWord() {
+            if (!gameState.isGameActive) return;
+            
+            const chapters = Object.keys(wordData[gameState.currentGrade]);
+            gameState.currentChapter = chapters[Math.floor(Math.random() * chapters.length)];
+            
+            const words = wordData[gameState.currentGrade][gameState.currentChapter];
+            
+            // 避免重复单词
+            let availableWords = words.filter(word => !gameState.learnedWords.includes(word.word));
+            
+            // 如果所有单词都学过了，重置已学单词列表
+            if (availableWords.length === 0) {
+                gameState.learnedWords = [];
+                availableWords = words;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableWords.length);
+            gameState.currentWord = availableWords[randomIndex];
+            
+            // 记录已学单词
+            if (!gameState.learnedWords.includes(gameState.currentWord.word)) {
+                gameState.learnedWords.push(gameState.currentWord.word);
+            }
+            
+            updateDisplay();
+            generateOptions();
+            updateChapterInfo();
+            updateProgress();
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            if (!gameState.currentWord) return;
+            
+            wordDisplay.textContent = gameState.currentWord.word;
+            sentence.textContent = gameState.currentWord.sentence;
+            meaning.textContent = gameState.currentWord.meaning;
+            
+            // 根据难度决定是否显示释义
+            if (gameState.difficulty === "easy") {
+                meaning.style.display = "block";
+                hintText.textContent = "提示：请从下面的选项中选择正确的释义";
+            } else if (gameState.difficulty === "medium") {
+                meaning.style.display = "none";
+                hintText.textContent = "提示：根据句子意思猜出单词的释义";
+            } else {
+                meaning.style.display = "none";
+                hintText.textContent = "提示：先尝试理解单词意思，再选择答案";
+            }
+        }
+
+        // 生成选项
+        function generateOptions() {
+            if (!gameState.currentWord) return;
+            
+            optionsContainer.innerHTML = "";
+            
+            const currentGrade = gameState.currentGrade;
+            const allMeanings = [];
+            
+            // 收集当前年级所有单词的释义
+            Object.keys(wordData[currentGrade]).forEach(chapter => {
+                wordData[currentGrade][chapter].forEach(word => {
+                    if (word.word !== gameState.currentWord.word) {
+                        allMeanings.push(word.meaning);
+                    }
+                });
+            });
+            
+            // 随机选择3个错误选项
+            const wrongOptions = [];
+            while (wrongOptions.length < 3 && allMeanings.length > 0) {
+                const randomIndex = Math.floor(Math.random() * allMeanings.length);
+                const wrongMeaning = allMeanings[randomIndex];
+                
+                if (!wrongOptions.includes(wrongMeaning) && wrongMeaning !== gameState.currentWord.meaning) {
+                    wrongOptions.push(wrongMeaning);
+                }
+            }
+            
+            // 创建选项数组（包含正确答案）
+            const options = [
+                gameState.currentWord.meaning,
+                ...wrongOptions
+            ];
+            
+            // 随机排序选项
+            shuffleArray(options);
+            
+            // 创建选项按钮
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(option));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // 检查答案
+        function checkAnswer(selectedMeaning) {
+            if (!gameState.isGameActive) return;
+            
+            const isCorrect = selectedMeaning === gameState.currentWord.meaning;
+            const optionButtons = document.querySelectorAll('.option-btn');
+            
+            // 禁用所有选项按钮
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === gameState.currentWord.meaning) {
+                    btn.classList.add('correct');
+                } else if (btn.textContent === selectedMeaning && !isCorrect) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            // 显示释义
+            meaning.style.display = "block";
+            
+            // 更新分数
+            if (isCorrect) {
+                gameState.score.correct++;
+                gameState.score.streak++;
+                showNotification("回答正确！", "correct");
+            } else {
+                gameState.score.wrong++;
+                gameState.score.streak = 0;
+                showNotification("回答错误，正确答案是：" + gameState.currentWord.meaning, "wrong");
+            }
+            
+            updateScoreDisplay();
+            
+            // 启用"下一个"按钮
+            btnNext.disabled = false;
+        }
+
+        // 下一个单词
+        function nextWord() {
+            gameState.currentWordIndex++;
+            btnNext.disabled = true;
+            loadWord();
+        }
+
+        // 显示提示
+        function showHint() {
+            if (!gameState.currentWord || !gameState.isGameActive) return;
+            
+            hintText.textContent = `提示：这个单词的中文意思是"${gameState.currentWord.meaning}"`;
+            hintText.style.color = "#4a90e2";
+            hintText.style.fontWeight = "bold";
+            
+            // 3秒后恢复原样
+            setTimeout(() => {
+                hintText.textContent = "提示：根据句子意思猜出单词的释义";
+                hintText.style.color = "#6c757d";
+                hintText.style.fontWeight = "normal";
+            }, 3000);
+        }
+
+        // 显示通知
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = "block";
+            
+            setTimeout(() => {
+                notification.style.display = "none";
+            }, 3000);
+        }
+
+        // 更新分数显示
+        function updateScoreDisplay() {
+            correctCount.textContent = gameState.score.correct;
+            wrongCount.textContent = gameState.score.wrong;
+            streakCount.textContent = gameState.score.streak;
+        }
+
+        // 更新进度
+        function updateProgress() {
+            if (!gameState.currentGrade || !wordData[gameState.currentGrade]) return;
+            
+            // 计算当前年级的总单词数
+            let totalWords = 0;
+            Object.keys(wordData[gameState.currentGrade]).forEach(chapter => {
+                totalWords += wordData[gameState.currentGrade][chapter].length;
+            });
+            
+            // 计算已学单词数
+            const learned = gameState.learnedWords.length;
+            
+            // 计算进度百分比
+            const percent = totalWords > 0 ? Math.round((learned / totalWords) * 100) : 0;
+            
+            // 更新进度条
+            progressFill.style.width = `${percent}%`;
+            progressPercent.textContent = `${percent}%`;
+            learnedCount.textContent = `${learned} / ${totalWords}`;
+        }
+
+        // 更新章节信息
+        function updateChapterInfo() {
+            chapterInfo.textContent = `${gameState.currentGrade} - ${gameState.currentChapter}`;
+        }
+
+        // 工具函数：打乱数组顺序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 初始化应用
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
